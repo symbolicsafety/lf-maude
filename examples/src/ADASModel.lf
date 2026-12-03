@@ -70,9 +70,12 @@ reactor Dashboard {
 @maude(analysis="reachability", timeBound=5, goal="brakesApplied in b == 1")
 @maude(analysis="ltl", timeBound=55, goal="<>(brakesApplied in b == 1)")
 @maude(analysis="ltl", timeBound=54, goal="<>(brakesApplied in b == 1)")
-@maude(analysis="ltl",  goal="[]((l.1 invoked /\ requestStop in v == 1) -> (<> brakesApplied in b == 1))")
-@maude(analysis="reachability",  goal="(p.1 invoked) /\ (brakesApplied in b != 1)")
+//@maude(analysis="ltl",  goal="[]((l.1 invoked /\ requestStop in v == 1) -> (<> brakesApplied in b == 1))")
+//@maude(analysis="reachability",  goal="(p.1 invoked) /\ (brakesApplied in b != 1)")
 
+@maude(analysis="schedulability", timeBound=73, goal="find good schedule") //no deadlineMissed
+@maude(analysis="schedulability", timeBound=73, goal="any deadline missed")
+@maude(analysis="schedulability", timeBound=73, goal="deadlineMissed in b.1")
 
 main reactor ADASModel {
     c = new Camera();

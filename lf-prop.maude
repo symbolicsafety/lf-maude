@@ -288,6 +288,10 @@ omod LF-OUTPUT-REPR is
 --- simplified counter example information
   sort OutputItem .
   op time:_ : Time -> OutputItem [ctor format(b o d)] .
+  op physicalTime:_ : Time -> OutputItem [ctor format(b o d)] .
+  op logicalTime:_ : Time -> OutputItem [ctor format(b o d)] .
+  op readyReactions:_ : Nat -> OutputItem [ctor format(b o d)] .
+  op freeProcessors:_ : Nat -> OutputItem [ctor format(b o d)] .
   op invoked:_ : ReactionIdSet -> OutputItem [ctor prec 124 format(b o d)] .
   op queue:_ : EQueue -> OutputItem [ctor prec 124 format(b o d)] .
   op pastActions:_ : ActionHistory -> OutputItem [ctor prec 124 format(b o d)] .
@@ -308,7 +312,14 @@ omod LF-OUTPUT-REPR is
   var O : Oid .
   var RIS : ReactionIdSet .
   var EQ : EQueue .
-  var PORTS REST : Configuration .
+  vars PORTS REST GRAPH : Configuration .
+  var LT : Time .
+  var NP : Nat .
+  var B : BoolValue .
+  var RID : ReactionId .
+  var PRE : ReactionIdSet .
+  var TRIGGERS : TriggerStatus .
+  var STATUS : ExecutionStatus .
   var VALUATION : ReactorState .
   var VAL : Value .
   var T : Time .
@@ -318,26 +329,25 @@ omod LF-OUTPUT-REPR is
 
 --- simplify
   op simplify : ClockedSystem ~> OutputItemSet .
-  eq simplify({REST} in time T  timeBound TI) = (time: T) simplify(REST) .
+  eq simplify({REST} in time T  timeBound TI) = simplify(REST) .
   eq simplify({REST} in time INF timeBound TI) = simplify(REST) .
   eq simplify({REST} timeBound TI) = simplify(REST) .
-  eq simplify({REST} in time T) = (time: T) simplify(REST) .
+  eq simplify({REST} in time T) = simplify(REST) .
   eq simplify({REST} in time INF) = simplify(REST) .
   eq simplify({REST}) = simplify(REST) .
 
   op simplify : Configuration ~> OutputItemSet .
-  eq simplify(< O : Invoked | reactions : RIS > REST) 
-   = (invoked: RIS) simplify(REST) .
-  eq simplify(< O : EventQueue | queue : EQ, pastActions : ACTIONHISTORY > REST) 
-   = ((queue: EQ) (pastActions: ACTIONHISTORY)) simplify(REST) .
-  eq simplify(< O : Reactor | inports : PORTS, state : VALUATION > REST)
-   = (O : [inports: simplifyPorts(PORTS) state: VALUATION]) simplify(REST) .
-  eq simplify(REST) = none [owise] .
+  eq simplify(executeStep(GRAPH, LT, REST, B))
+   = (logicalTime: LT) simplifyNetwork(REST) .
+  --- Between tags there is no active graph from which to dispatch a reaction.
+  eq simplify(REST) = simplifyNetwork(REST) [owise] .
 
-  op simplifyPorts : Configuration ~> Map{Oid,Value} .
-  eq simplifyPorts(< O : Port | value : VAL > PORTS)
-   = (O |-> VAL) ; simplifyPorts(PORTS) .
-  eq simplifyPorts(none) = empty .
+  op simplifyNetwork : Configuration ~> OutputItemSet .
+  eq simplifyNetwork([physicalTime: T] REST) = (physicalTime: T) simplifyNetwork(REST) .
+  eq simplifyNetwork(< O : Invoked | reactions : RIS > REST)
+   = (invoked: RIS) simplifyNetwork(REST) .
+  eq simplifyNetwork(REST) = none [owise] .
+
 endom
 
 

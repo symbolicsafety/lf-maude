@@ -88,3 +88,24 @@ red modelCheck(initSystem in time 0,
 
 --- A counterexample to the above property is a path where no deadline is missed.
 --- In other words, this gives the desired schedule.
+
+omod SEARCH-SCHEDULABILITY-DEMO is
+  including TEST-SCHEDULABILITY-DEMO .
+  including TIME-BOUNDED-DYNAMICS-SMALLSTEP .
+  including LF-SEARCH-COMMAND .
+  eq timeBound = 9 .
+endom
+
+red in SEARCH-SCHEDULABILITY-DEMO : search in 'SEARCH-SCHEDULABILITY-DEMO :
+  initSystem in time 0 =>* anyDeadlineMissed .
+
+omod MODELCHECKER-SCHEDULABILITY-DEMO is
+  including TEST-SCHEDULABILITY-DEMO .
+  including LF-OUTPUT-COUNTEREXAMPLE .
+  including LF-PROP-EXT .
+  including ANALYZE-SIMULATION-SMALLSTEP .
+endom
+
+red modelCheck(initSystem in time 0, 
+  <> anyDeadlineMissed ) .
+
