@@ -42,6 +42,10 @@ omod ANALYSIS-FUNCTIONS is
 
   eq deadlineMissed in reaction N in RID in {CONF} in time T = deadlineMissed in reaction N in RID in {CONF} .
 
+  --- we can extend these functions to take into account intermediate steps from the small step semantics
+  eq deadlineMissed in reaction N in RID in {executeStep(GRAPH, LT, CONF, B:BoolValue)}
+    = deadlineMissed in reaction N in RID in {CONF} .
+
   --- search for a missed deadline anywhere
   op anyDeadlineMissed in_ : ClockedSystem -> Bool [frozen] .
   eq anyDeadlineMissed in ({REST
@@ -54,12 +58,6 @@ omod ANALYSIS-FUNCTIONS is
 
   eq anyDeadlineMissed in ({CONF} in time T) = anyDeadlineMissed in {CONF} .
 
-
-  --- we can extend these functions to take into account intermediate steps from the small step semantics
-  eq deadlineMissed in reaction N in RID in {executeStep(GRAPH, LT, CONF, B:BoolValue)} in time T 
-    = deadlineMissed in reaction N in RID in {CONF} in time T .
-
-
-  eq anyDeadlineMissed in ({executeStep(GRAPH, LT, CONF, B:BoolValue)} in time T) = anyDeadlineMissed in {CONF} .
+  eq anyDeadlineMissed in ({executeStep(GRAPH, LT, CONF, B:BoolValue)}) = anyDeadlineMissed in {CONF} .
 
 endom

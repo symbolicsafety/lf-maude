@@ -1,10 +1,6 @@
-*** First attempt; Luxembourg meeting, Mircea, Mario, Kyungmin, Peter
-
-
 omod SCHEDULABILITY-DEMO is 
   including LF-REPR .
   protecting LF-VALUE-TIME .
-  protecting RUNTIME-APG .
 
   ops source r1 r2 : -> ReactorId [ctor] .
   ops in out : -> RPortId [ctor] .
@@ -79,8 +75,10 @@ omod SIMULATE-SCHEDULABILITY-DEMO is
   including ANALYZE-SIMULATION-SMALLSTEP .
 endom
 
-rew [1] initSystem .
+--- rew [1] initSystem .
 
+search [1] initSystem in time 0 =>* CS:ClockedSystem  such that 
+  deadlineMissed in reaction 1 in r1 in CS:ClockedSystem .
 
 search [1] initSystem in time 0 =>* CS:ClockedSystem  such that 
   anyDeadlineMissed in CS:ClockedSystem .

@@ -59,6 +59,7 @@ omod TIME-BOUNDED-ADAS-SMALLSTEP is
   eq timeBound = 73 .
 endom
 
+---(
 --- small step semantics
 search [1] initSystem in time 0 =>! {
   executeStep(GRAPH:Configuration, LT:Time, 
@@ -98,13 +99,14 @@ search [1] initSystem in time 0 =>* {
               < rxns : Invoked | reactions : ((pedal . 1) ; RIDS:ReactionIdSet) > } in time T:Time 
            such that N:Nat =/= 1 .      --- bad state; brakesApplied must be 1 when pedal pressed
 
+)---
 search [1] initSystem in time 0 =>* CS:ClockedSystem  such that 
   deadlineMissed in reaction 1 in brakes in CS:ClockedSystem .
 --- found a result in time 33 consisting of a stable state
 
 search [1] initSystem in time 0 =>* CS:ClockedSystem  such that 
   anyDeadlineMissed in CS:ClockedSystem .
---- found the same result in time 33 as the search above
+--- found the same result in time 31
 
 search [1] initSystem in time 0 =>* CS:ClockedSystem  such that 
   deadlineMissed in reaction 2 in adasProcessor in CS:ClockedSystem .
@@ -261,7 +263,6 @@ search [1] initSystem in time 0 =>*
               < rxns : Invoked | reactions : ((pedal . 1) ; RIDS:ReactionIdSet) >, B:BoolValue)} in time T:Time 
            such that N:Nat =/= 1 .      --- bad state; brakesApplied must be 1 when pedal pressed
 )---
-
 --- search for deadline misses
 search [1] initSystem in time 0 =>* CS:ClockedSystem such that
   deadlineMissed in brakes in CS:ClockedSystem is [true] .
