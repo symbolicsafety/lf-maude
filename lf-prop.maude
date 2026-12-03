@@ -6,6 +6,7 @@ omod LF-PROP-BASE is
   subsort ClockedSystem < State .
 
   var SYSTEM : GlobalSystem .
+  var CS : ClockedSystem .
   var REST : Configuration .
   var O : Oid .
   var REACTORID : ReactorId .
@@ -44,11 +45,11 @@ omod LF-PROP-BASE is
 
   --- New Oct10
   op remainingTime_ : TimeInf -> Prop .
-  eq SYSTEM timeBound TI |= remainingTime TI' = (TI == TI') .
+  eq (CS timeBound TI) |= remainingTime TI' = (TI == TI') .
 
   --- Extend to timed/time-bounded cases
   eq SYSTEM   in time TI |= P:Prop = SYSTEM |= P:Prop [owise] .
-  eq SYSTEM timeBound TI |= P:Prop = SYSTEM |= P:Prop [owise] .
+  eq (CS timeBound TI) |= P:Prop = CS |= P:Prop [owise] .
 
   --- New for two timelines stuff
   ceq { executeStep(GRAPH:Configuration, LT:Time, STATE:Configuration, B:BoolValue) }
