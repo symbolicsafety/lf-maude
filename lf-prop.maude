@@ -292,7 +292,12 @@ omod LF-OUTPUT-REPR is
   op logicalTime:_ : Time -> OutputItem [ctor format(b o d)] .
   op readyReactions:_ : Nat -> OutputItem [ctor format(b o d)] .
   op freeProcessors:_ : Nat -> OutputItem [ctor format(b o d)] .
-  op invoked:_ : ReactionIdSet -> OutputItem [ctor prec 124 format(b o d)] .
+  sort InvokedDisplay .
+  subsort ReactionIdSet < InvokedDisplay .
+  op _;_ : InvokedDisplay InvokedDisplay -> InvokedDisplay [ctor assoc comm id: none] .
+  op _`[start_`] : ReactionId Time -> InvokedDisplay [ctor prec 40] .
+  op _`[start_`,duration_`] : ReactionId Time Time -> InvokedDisplay [ctor prec 40] .
+  op invoked:_ : InvokedDisplay -> OutputItem [ctor prec 124 format(b o d)] .
   op queue:_ : EQueue -> OutputItem [ctor prec 124 format(b o d)] .
   op pastActions:_ : ActionHistory -> OutputItem [ctor prec 124 format(b o d)] .
   op inports:_ : Map{Oid,Value} -> OutputItem [ctor prec 124 format(b o d)] .
@@ -338,15 +343,25 @@ omod LF-OUTPUT-REPR is
 
   op simplify : Configuration ~> OutputItemSet .
   eq simplify(executeStep(GRAPH, LT, REST, B))
-   = (logicalTime: LT) simplifyNetwork(REST) .
+   = (logicalTime: LT) simplifyNetwork(GRAPH REST) .
   --- Between tags there is no active graph from which to dispatch a reaction.
   eq simplify(REST) = simplifyNetwork(REST) [owise] .
 
+  op displayInvoked : ReactionIdSet Configuration -> InvokedDisplay .
+  vars PT START DURATION : Time .
+  eq displayInvoked(RID ; RIS, < RID : APGNode | status : executing(DURATION) > [physicalTime: PT] REST)
+   = RID [start (PT monus DURATION)] ; displayInvoked(RIS, [physicalTime: PT] REST) .
+  eq displayInvoked(RID ; RIS, ran(RID, START, DURATION) REST)
+   = RID [start START, duration DURATION] ; displayInvoked(RIS, REST) .
+  eq displayInvoked(RIS, REST) = RIS [owise] .
+
+  op simplifyInvoked : Configuration -> OutputItemSet .
+  eq simplifyInvoked(< O : Invoked | reactions : RIS > REST) = invoked: displayInvoked(RIS, REST) .
+  eq simplifyInvoked(REST) = none [owise] .
+
   op simplifyNetwork : Configuration ~> OutputItemSet .
-  eq simplifyNetwork([physicalTime: T] REST) = (physicalTime: T) simplifyNetwork(REST) .
-  eq simplifyNetwork(< O : Invoked | reactions : RIS > REST)
-   = (invoked: RIS) simplifyNetwork(REST) .
-  eq simplifyNetwork(REST) = none [owise] .
+  eq simplifyNetwork([physicalTime: T] REST) = (physicalTime: T) simplifyInvoked([physicalTime: T] REST) .
+  eq simplifyNetwork(REST) = simplifyInvoked(REST) [owise] .
 
 endom
 

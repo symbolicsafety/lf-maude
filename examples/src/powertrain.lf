@@ -1,0 +1,144 @@
+target C {
+  single-threaded: true,
+  keepalive: true,
+}
+
+/**
+ * FIXME: there are still two problems with this implementation: 1. Use of a global variable to let
+ * the ncurses thread find the actions that it should lf_schedule. It would be helpful to have some
+ * kind of generic framework for setting up interactive tests. 2. When the program runs out of space
+ * on the terminal, newlines are ignored. It is not clear to me why this is the case, but I've only
+ * just now started using ncurses, which is a pretty rich toolkit. More on ncurses here:
+ * http://web.mit.edu/barnowl/src/ncurses/ncurses-5.4/doc/html/ncurses-intro.html
+ *
+ * @author Marten Lohstroh
+ */
+
+/**
+ * We define state variables named "output" that is getting the fillowing values:
+ * 1 for "Cannot accelerate; release brake pedal first.\n"
+ * 2 for "Adjusting brake power to %dN; on time!\n"
+ * 3 for "Adjusting brake power to %dN; too late!\n"
+ * 4 for "Adjusting engine torque to %dNm; on time!\n"
+ * 5 for "Adjusting engine torque to %dNm; too late!\n"
+ */
+ 
+reactor MotorControl {
+  input brkOn: bool
+  input angle: int
+  output torque: int
+  state braking: bool = true
+  
+  state s_output: int
+
+  //@label Set torque to zero if car is braking
+  reaction(brkOn) -> torque {=
+    self->braking = brkOn->value;
+    lf_set(torque, 0);
+  =}
+
+  //@label Adjust torque unless car is braking
+  reaction(angle) -> torque {=
+    if (!self->braking) {
+          lf_set(torque, 100 * angle->value);
+        } else if (angle->value > 0){
+          // printw("Cannot accelerate; release brake pedal first.\n");
+        }
+  =}
+}
+
+reactor BrakePedal {
+  output angle: int
+  output applied: bool
+
+  physical action a(0, 1 msec, "replace"): int
+  state last: int = 1
+
+
+  // @label Output reported angle
+  reaction(a) -> angle, applied {=
+    if (self->last != a->value) {
+      if (self->last == 0) {
+        lf_set(applied, true); // zero to nonzero
+      } else if (a->value == 0) {
+        lf_set(applied, false); // nonzero to zero
+      }
+
+      self->last = a->value;
+
+       lf_set(angle, a->value);
+    }
+  =}
+}
+
+reactor Accelerator {
+  state pedal: int = -1
+  physical action a(0, 2 msec, "replace"): int
+  output angle: int
+  state last: int = 0
+
+
+  // @label Output reported angle
+  reaction(a) -> angle {=
+    if (self->last != a->value) {
+      lf_set(angle, a->value);
+      self->last = a->value;
+    }
+  =}
+}
+
+// @label Apply the requested force
+reactor Brakes {
+  input force: int
+  
+  state s_output: int
+
+  // @label Reaction with deadline
+  reaction(force) {=
+    // printw("Adjusting brake power to %dN; on time!\n", force->value);
+  =} deadline(2 msec) {=
+    // printw("Adjusting brake power to %dN; too late!\n", force->value);
+  =}
+}
+
+// @label Apply the requested torque
+reactor Motor {
+  input torque: int
+  state s_output: int
+
+  // @label Reaction with deadline
+  reaction(torque) {=
+    // printw("Adjusting engine torque to %dNm; on time!\n", torque->value);
+  =} deadline(3 msec) {=
+    // printw("Adjusting engine torque to %dNm; too late!\n", torque->value);
+  =}
+}
+
+// @label Adjust the force
+reactor BrakeControl {
+  input angle: int
+  output force: int
+
+  reaction(angle) -> force {=
+    lf_set(force, 110*angle->value);
+  =}
+}
+
+@maude(analysis="simulation", minExtime=0 ms, maxExtime=2 ms, rewrites=51)
+@maudePhysAct(name="a", inReactor="bp", vals="0 .. 5", period=3, timeNonDet=true)
+@maudePhysAct(name="a", inReactor="a", vals="0 .. 5", period=3, timeNonDet=true)
+/** Reactor that implements a simplified power train control module. */
+main reactor powertrain {
+  bp = new BrakePedal()
+  a = new Accelerator()
+  bc = new BrakeControl()
+  mc = new MotorControl()
+  b = new Brakes()
+  m = new Motor()
+
+  bp.angle -> bc.angle
+  bc.force -> b.force
+  bp.applied -> mc.brkOn
+  mc.torque -> m.torque
+  a.angle -> mc.angle
+}

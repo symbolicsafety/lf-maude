@@ -1,0 +1,110 @@
+target C {
+  keepalive: false,
+  //single-threaded: true
+}
+
+preamble {=
+  #include "platform.h" // Defines thread types and functions.
+=}
+
+reactor Sensor {
+    output out: int
+    timer t(0, 10 msec)
+
+    reaction(t) -> out {=
+        lf_set(out, 1);
+    =}
+}
+
+reactor Task1 {
+    input in: int
+    output out: int
+
+    reaction(in) -> out {=
+        lf_set(out, 1);
+    =}
+}
+
+reactor Event {
+    physical action a(0, 10 msec): int
+    output out: int
+
+    preamble {=
+    void* read_input(void* arg) {
+      printf("***************************************************************\n");
+      printf("Type 'g' and hit return to lock the door and move the train\n");
+      printf("Press 's' and hit return to stop the train and unlock the door\n");
+      printf("Press 'Control-d' to exit\n");
+      while(1) {
+        int c = getchar();
+        if (c == 'g') {
+          lf_schedule_int(arg, 0, 1);
+        }
+        if (c == 's') {
+          lf_schedule_int(arg, 0, 0);
+        }
+        if (c == EOF) {
+          break;
+        }
+      }
+    
+      lf_request_stop();
+    return NULL;
+    }
+    =}
+
+    reaction(startup) -> a {=
+        lf_thread_t thread_id;
+        lf_thread_create(&thread_id, &read_input, a);
+    =}
+        
+
+
+    reaction(a) -> out {=
+        lf_set(out, a->value);
+    =}
+}
+
+reactor Actuator {
+    input in: int
+    reaction(in) {=
+        printf("Actuator received signal at physical time %lld\n", lf_time_physical_elapsed());
+    =}deadline(1nsec) {=
+        printf("Actuator deadline Logical time: %lld\n", lf_time_logical_elapsed());
+        printf("Actuator deadline missed at physical time %lld\n", lf_time_physical_elapsed());
+        lf_request_stop();
+    =}
+}
+
+reactor Task2 {
+    input in1: int
+    input in2: int
+    output out: int
+    state control_law: int = 0
+
+    reaction(in1) {=
+        self -> control_law = in1 -> value;
+    =}
+
+    reaction(in2) -> out {=
+        if (self -> control_law == 1) {
+            printf("Task2.2 logical time: %lld\n", lf_time_logical_elapsed());
+            lf_set(out, 1);
+        }
+    =}
+}
+
+//@maudePhysAct(name="a", inReactor="event", vals="69, 71", period=5, timeNonDet=true)
+//@maude(analysis="simulation", minExtime=0 ms, maxExtime=2 ms, rewrites=51)
+main reactor {
+    sensor = new Sensor()
+    task1 = new Task1()
+    event = new Event()
+    task2 = new Task2()
+    actuator = new Actuator()
+
+    sensor.out -> task1.in
+    event.out -> task2.in1
+    task1.out -> task2.in2 after 10msec
+    task2.out -> actuator.in after 10msec
+}

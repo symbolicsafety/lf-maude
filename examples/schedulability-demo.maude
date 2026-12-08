@@ -53,8 +53,8 @@ omod TEST-SCHEDULABILITY-DEMO is
   including EXECUTE-STEP .
 
 
-  eq minExtime = 3 .
-  eq maxExtime = 3 .
+  eq minExtime = 2 .
+  eq maxExtime = 4 .
 
   ops env queue rxns : -> Oid [ctor] .
 
@@ -82,6 +82,9 @@ search [1] initSystem in time 0 =>* CS:ClockedSystem  such that
 
 search [1] initSystem in time 0 =>* CS:ClockedSystem  such that 
   anyDeadlineMissed in CS:ClockedSystem .
+
+search [1] initSystem in time 0 =>* CS:ClockedSystem  such that 
+  ~anyDeadlineMissed in CS:ClockedSystem .
 
 red modelCheck(initSystem in time 0, 
   <> anyDeadlineMissed ) .

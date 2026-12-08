@@ -6,179 +6,192 @@ omod ADASMODEL is
     protecting LF-VALUE-TIME .
 
     op ADASModel : -> ReactorId [ctor] .
-    op c : -> ReactorId [ctor] .
-    op l : -> ReactorId [ctor] .
-    op v : -> ReactorId [ctor] .
-    op b : -> ReactorId [ctor] .
-    op d : -> ReactorId [ctor] .
-    op p : -> ReactorId [ctor] .
-    op c.sv.frame : -> RVarId [ctor] .
-    op l.sv.frame : -> RVarId [ctor] .
-    op v.sv.requestStop : -> RVarId [ctor] .
-    op b.sv.brakesApplied : -> RVarId [ctor] .
-    op d.sv.received : -> RVarId [ctor] .
-    op c.out.out : -> RPortId [ctor] .
-    op l.out.out : -> RPortId [ctor] .
-    op v.in.in1 : -> RPortId [ctor] .
-    op v.in.in2 : -> RPortId [ctor] .
-    op v.out.out1 : -> RPortId [ctor] .
-    op v.out.out2 : -> RPortId [ctor] .
-    op b.in.inADAS : -> RPortId [ctor] .
-    op b.in.inPedal : -> RPortId [ctor] .
-    op d.in.in : -> RPortId [ctor] .
-    op p.out.out : -> RPortId [ctor] .
-    op c.t.t : -> TimerId [ctor] .
-    op l.t.t : -> TimerId [ctor] .
-    op v.la.a : -> RActionId [ctor] .
-    op p.pa.a : -> RActionId [ctor] .
+    op ADASModel.c : -> ReactorId [ctor] .
+    op ADASModel.l : -> ReactorId [ctor] .
+    op ADASModel.v : -> ReactorId [ctor] .
+    op ADASModel.b : -> ReactorId [ctor] .
+    op ADASModel.d : -> ReactorId [ctor] .
+    op ADASModel.p : -> ReactorId [ctor] .
+    op ADASModel.c.m-sv.frame : -> RVarId [ctor] .
+    op ADASModel.l.m-sv.frame : -> RVarId [ctor] .
+    op ADASModel.v.m-sv.requestStop : -> RVarId [ctor] .
+    op ADASModel.b.m-sv.brakesApplied : -> RVarId [ctor] .
+    op ADASModel.d.m-sv.received : -> RVarId [ctor] .
+    op ADASModel.c.m-out.out : -> RPortId [ctor] .
+    op ADASModel.l.m-out.out : -> RPortId [ctor] .
+    op ADASModel.v.m-in.in1 : -> RPortId [ctor] .
+    op ADASModel.v.m-in.in2 : -> RPortId [ctor] .
+    op ADASModel.v.m-out.out1 : -> RPortId [ctor] .
+    op ADASModel.v.m-out.out2 : -> RPortId [ctor] .
+    op ADASModel.b.m-in.inADAS : -> RPortId [ctor] .
+    op ADASModel.b.m-in.inPedal : -> RPortId [ctor] .
+    op ADASModel.d.m-in.in : -> RPortId [ctor] .
+    op ADASModel.p.m-out.out : -> RPortId [ctor] .
+    op ADASModel.c.m-t.t : -> TimerId [ctor] .
+    op ADASModel.l.m-t.t : -> TimerId [ctor] .
+    op ADASModel.v.m-la.a : -> RActionId [ctor] .
+    op ADASModel.p.m-pa.a : -> RActionId [ctor] .
     op init : -> Configuration .
     
     eq init = 
-        < c : Reactor |
+        < ADASModel : Reactor |
+            inports : none,
+            outports : none,
+            state : empty,
+            timers : none,
+            actions : none,
+            reactions : nil
+        >
+        < ADASModel.c : Reactor |
             inports : none,
             outports : 
-                < c.out.out : Port | value : [0] >,
+                < ADASModel.c.m-out.out : Port | value : [0] >,
             state : 
-                ( c.sv.frame |-> [0] ),
+                ( ADASModel.c.m-sv.frame |-> [0] ),
             timers : 
-                < c.t.t : Timer | offset : 0, period : 17000000 >,
+                < ADASModel.c.m-t.t : Timer | offset : 0, period : 17000000 >,
             actions : none,
             reactions : 
-                (reaction when (c.t.t) --> (c.out.out) do {
-                    (c.sv.frame := [1]) ;
-                    (c.out.out <- c.sv.frame)
+                (reaction when (ADASModel.c.m-t.t) --> (ADASModel.c.m-out.out) do {
+                    (ADASModel.c.m-sv.frame := [1]) ;
+                    (ADASModel.c.m-out.out <- ADASModel.c.m-sv.frame)
                 })
         >
-        < l : Reactor |
+        < ADASModel.l : Reactor |
             inports : none,
             outports : 
-                < l.out.out : Port | value : [0] >,
+                < ADASModel.l.m-out.out : Port | value : [0] >,
             state : 
-                ( l.sv.frame |-> [0] ),
+                ( ADASModel.l.m-sv.frame |-> [0] ),
             timers : 
-                < l.t.t : Timer | offset : 0, period : 34000000 >,
+                < ADASModel.l.m-t.t : Timer | offset : 0, period : 34000000 >,
             actions : none,
             reactions : 
-                (reaction when (l.t.t) --> (l.out.out) do {
-                    (l.sv.frame := [2]) ;
-                    (l.out.out <- l.sv.frame)
+                (reaction when (ADASModel.l.m-t.t) --> (ADASModel.l.m-out.out) do {
+                    (ADASModel.l.m-sv.frame := [2]) ;
+                    (ADASModel.l.m-out.out <- ADASModel.l.m-sv.frame)
                 })
         >
-        < v : Reactor |
+        < ADASModel.v : Reactor |
             inports : 
-                < v.in.in1 : Port | value : [0] >
-                < v.in.in2 : Port | value : [0] >,
+                < ADASModel.v.m-in.in1 : Port | value : [0] >
+                < ADASModel.v.m-in.in2 : Port | value : [0] >,
             outports : 
-                < v.out.out1 : Port | value : [0] >
-                < v.out.out2 : Port | value : [0] >,
+                < ADASModel.v.m-out.out1 : Port | value : [0] >
+                < ADASModel.v.m-out.out2 : Port | value : [0] >,
             state : 
-                ( v.sv.requestStop |-> [0] ),
+                ( ADASModel.v.m-sv.requestStop |-> [0] ),
             timers : none,
             actions : 
-                < v.la.a : LogicalAction | minDelay : 50000000, minSpacing : 0, policy : defer, payload : [0] >,
+                < ADASModel.v.m-la.a : LogicalAction | minDelay : 50000000, minSpacing : 0, policy : noMinSpacing, payload : [0] >,
             reactions : 
-                (reaction when (v.in.in1 ; v.in.in2) --> (v.la.a) do {
-                    schedule(v.la.a, [0], [0]) ;
-                    (v.sv.requestStop := [1])
+                (reaction when (ADASModel.v.m-in.in1 ; ADASModel.v.m-in.in2) --> (ADASModel.v.m-la.a) do {
+                    schedule(ADASModel.v.m-la.a, [0], [0]) ;
+                    (ADASModel.v.m-sv.requestStop := [1])
                 })
-                (reaction when (v.la.a) --> (v.out.out1 ; v.out.out2) do {
-                    if ((v.sv.requestStop === [1])) then ((v.out.out1 <- [1])) fi
+                (reaction when (ADASModel.v.m-la.a) --> (ADASModel.v.m-out.out1 ; ADASModel.v.m-out.out2) do {
+                    if ((ADASModel.v.m-sv.requestStop === [1])) then ((ADASModel.v.m-out.out1 <- [1])) fi
                 })
         >
-        < b : Reactor |
+        < ADASModel.b : Reactor |
             inports : 
-                < b.in.inADAS : Port | value : [0] >
-                < b.in.inPedal : Port | value : [0] >,
+                < ADASModel.b.m-in.inADAS : Port | value : [0] >
+                < ADASModel.b.m-in.inPedal : Port | value : [0] >,
             outports : none,
             state : 
-                ( b.sv.brakesApplied |-> [0] ),
+                ( ADASModel.b.m-sv.brakesApplied |-> [0] ),
             timers : none,
             actions : none,
             reactions : 
-                (reaction when (b.in.inADAS ; b.in.inPedal) do {
-                    (b.sv.brakesApplied := [1])
+                (reaction when (ADASModel.b.m-in.inADAS ; ADASModel.b.m-in.inPedal) do {
+                    (ADASModel.b.m-sv.brakesApplied := [1])
                 })
         >
-        < d : Reactor |
+        < ADASModel.d : Reactor |
             inports : 
-                < d.in.in : Port | value : [0] >,
+                < ADASModel.d.m-in.in : Port | value : [0] >,
             outports : none,
             state : 
-                ( d.sv.received |-> [0] ),
+                ( ADASModel.d.m-sv.received |-> [0] ),
             timers : none,
             actions : none,
             reactions : 
-                (reaction when (d.in.in) do {
-                    (d.sv.received := [1])
+                (reaction when (ADASModel.d.m-in.in) do {
+                    (ADASModel.d.m-sv.received := [1])
                 })
         >
-        < p : Reactor |
+        < ADASModel.p : Reactor |
             inports : none,
             outports : 
-                < p.out.out : Port | value : [0] >,
+                < ADASModel.p.m-out.out : Port | value : [0] >,
             state : empty,
             timers : none,
             actions : 
-                < p.pa.a : PhysicalAction | minDelay : 0, minSpacing : 0, policy : defer, payload : [0] >,
+                < ADASModel.p.m-pa.a : PhysicalAction | minDelay : 0, minSpacing : 0, policy : noMinSpacing, payload : [0] >,
             reactions : 
-                (reaction when (p.pa.a) --> (p.out.out) do {
-                    (p.out.out <- [1])
+                (reaction when (ADASModel.p.m-pa.a) --> (ADASModel.p.m-out.out) do {
+                    (ADASModel.p.m-out.out <- [1])
                 })
         >
-    (c : c.out.out --> v : v.in.in2)
-    (l : l.out.out --> v : v.in.in1)
-    (v : v.out.out1 -- 5000000 --> b : b.in.inADAS)
-    (v : v.out.out2 --> d : d.in.in)
-    (p : p.out.out --> b : b.in.inPedal)
+    (ADASModel.c : ADASModel.c.m-out.out --> ADASModel.v : ADASModel.v.m-in.in2)
+    (ADASModel.l : ADASModel.l.m-out.out --> ADASModel.v : ADASModel.v.m-in.in1)
+    (ADASModel.v : ADASModel.v.m-out.out1 -- 5000000 --> ADASModel.b : ADASModel.b.m-in.inADAS)
+    (ADASModel.v : ADASModel.v.m-out.out2 --> ADASModel.d : ADASModel.d.m-in.in)
+    (ADASModel.p : ADASModel.p.m-out.out --> ADASModel.b : ADASModel.b.m-in.inPedal)
     .
 endom
 
 omod TEST-ADASMODEL is
     including ADASMODEL .
-    including DYNAMICS-WITHOUT-TICK .
+    including DYNAMICS-FUNCTIONS .
 
     ops env queue rxns : -> Oid [ctor] .
 
     op initSystem : -> GlobalSystem .
+    eq minExtime = 0 .
+    eq maxExtime = 0 .
     eq initSystem =
         { < env : Environment |
             physicalActions : 
-                < (p . p.pa.a ): PhysAct | leftOfPeriod : 5000000, period : 5000000, possibleValues : [69]: [71], timeNonDet : true >
+                < (ADASModel.p . ADASModel.p.m-pa.a ): PhysAct | leftOfPeriod : 5000000, period : 5000000, possibleValues : [69]: [71], timeNonDet : true >
              > 
             addReactionIndices(init)
             < queue : EventQueue | queue : 
-            addInitialTimers(init, empty) >
-            < rxns : Invoked | reactions : none >} .
+            addInitialTimers(init, empty), pastActions : empty >
+            < rxns : Invoked | reactions : none >
+            [physicalTime: 0]
+            [numberProcessors: 1]} .
 endom
 
-omod ANALYSIS-ADASMODEL is
+omod SIMULATION-ADASMODEL-1 is
     including TEST-ADASMODEL .
-    including LF-PROP-EXT .
-    including LF-SEARCH-COMMAND .
+    including ANALYZE-SIMULATION-LOGICALTIME .
 endom
 
-omod MODELCHECKER-ADASMODEL is
+rew [51] in SIMULATION-ADASMODEL-1 : initSystem in time 0 .
+
+omod ANALYSIS-ADASMODEL-2 is
     including TEST-ADASMODEL .
-    including LF-OUTPUT-COUNTEREXAMPLE .
-    including LF-PROP-EXT .
-    including MODEL-CHECKER .
+    including ANALYZE-TIMEBOUNDED-LOGICALTIME .
+    eq timeBound = 5000000 .
 endom
 
-omod SIMULATION-ADASMODEL is
+search [1] in ANALYSIS-ADASMODEL-2 : initSystem in time 0 =>* CS:ClockedSystem such that ((CS:ClockedSystem |= ( (@ ADASModel.b.m-sv.brakesApplied in ADASModel.b) === @ [1] ))) .
+
+omod MODELCHECKER-ADASMODEL-3 is
     including TEST-ADASMODEL .
-    including TIMED-SIMULATION-DYNAMICS .
+    including ANALYZE-TIMEBOUNDED-LOGICALTIME .
+    eq timeBound = 55000000 .
 endom
 
-rew [51] in SIMULATION-ADASMODEL : initSystem timeBound INF .
+red in MODELCHECKER-ADASMODEL-3 : modelCheck(initSystem in time 0 , (<> (( (@ ADASModel.b.m-sv.brakesApplied in ADASModel.b) === @ [1] ))) ) .
 
-red in ANALYSIS-ADASMODEL : search in 'ANALYSIS-ADASMODEL : initSystem timeBound 5000000 =>* (( (@ b.sv.brakesApplied in b) === @ [1] )) .
+omod MODELCHECKER-ADASMODEL-4 is
+    including TEST-ADASMODEL .
+    including ANALYZE-TIMEBOUNDED-LOGICALTIME .
+    eq timeBound = 54000000 .
+endom
 
-red in MODELCHECKER-ADASMODEL : modelCheck(initSystem timeBound 55000000 , (<> (( (@ b.sv.brakesApplied in b) === @ [1] ))) ) .
-
-red in MODELCHECKER-ADASMODEL : modelCheck(initSystem timeBound 54000000 , (<> (( (@ b.sv.brakesApplied in b) === @ [1] ))) ) .
-
-red in MODELCHECKER-ADASMODEL : modelCheck(initSystem timeBound INF , ([] (((l . 1) invoked  /\ ( (@ v.sv.requestStop in v) === @ [1] )) -> (<> ( (@ b.sv.brakesApplied in b) === @ [1] )))) ) .
-
-red in ANALYSIS-ADASMODEL : search in 'ANALYSIS-ADASMODEL : initSystem timeBound INF =>* (((p . 1) invoked ) /\ (( (@ b.sv.brakesApplied in b) ==/= @ [1] ))) .
+red in MODELCHECKER-ADASMODEL-4 : modelCheck(initSystem in time 0 , (<> (( (@ ADASModel.b.m-sv.brakesApplied in ADASModel.b) === @ [1] ))) ) .
 
 quit

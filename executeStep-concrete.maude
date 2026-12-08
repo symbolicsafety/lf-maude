@@ -88,13 +88,18 @@ omod EXECUTE-STEP is
                                                  (reaction N when TRIGGERIDS --> OS do {RB} deadline TI {RB2} exTime T1 TI1)
                                                  REACTIONS2 >, N, TSTATUS, QUEUE, ACTIONHISTORY, LT, PT) .
 
+  op ran : ReactionId Time Time -> Configuration [ctor] .  --- physical start, duration
+  --- Small-step semantics adds a timing record here.
+  op completionTiming : ReactionId Time Time -> Configuration .
+  eq completionTiming(RID:ReactionId, PT, T) = none [owise] .
+
 --- Execution finished. We update the APG execution status accordingly and we free one processor.
 crl [finishExecuteReaction] :
   executeStep(
             < (REACTORID . N) : APGNode | status : executing(T) > 
             GRAPH,
             LT,
-            NETWORK
+            NETWORK [physicalTime: PT]
             < REACTORID : Reactor | 
                 reactions : REACTIONS1 (reaction N when TRIGGERIDS --> OS do {RB} deadline TI {RB2} exTime T1 TI1 ) REACTIONS2 >
             [numberProcessors: NP],
@@ -105,7 +110,7 @@ crl [finishExecuteReaction] :
             < (REACTORID . N) : APGNode | status : executed > 
             GRAPH,
             LT,
-            NETWORK
+            NETWORK [physicalTime: PT] completionTiming(REACTORID . N, PT, T)
             < REACTORID : Reactor | >
             [numberProcessors: s NP],
             CONST
