@@ -1,3 +1,4 @@
+--- Maude time unit: 1000000 ns
 ---(****************************
  * Auto-generated Maude model *
  ******************************)---
@@ -49,7 +50,7 @@ omod ADASMODEL is
             state : 
                 ( ADASModel.c.m-sv.frame |-> [0] ),
             timers : 
-                < ADASModel.c.m-t.t : Timer | offset : 0, period : 17000000 >,
+                < ADASModel.c.m-t.t : Timer | offset : 0, period : 17 >,
             actions : none,
             reactions : 
                 (reaction when (ADASModel.c.m-t.t) --> (ADASModel.c.m-out.out) do {
@@ -64,7 +65,7 @@ omod ADASMODEL is
             state : 
                 ( ADASModel.l.m-sv.frame |-> [0] ),
             timers : 
-                < ADASModel.l.m-t.t : Timer | offset : 0, period : 34000000 >,
+                < ADASModel.l.m-t.t : Timer | offset : 0, period : 34 >,
             actions : none,
             reactions : 
                 (reaction when (ADASModel.l.m-t.t) --> (ADASModel.l.m-out.out) do {
@@ -83,7 +84,7 @@ omod ADASMODEL is
                 ( ADASModel.v.m-sv.requestStop |-> [0] ),
             timers : none,
             actions : 
-                < ADASModel.v.m-la.a : LogicalAction | minDelay : 50000000, minSpacing : 0, policy : noMinSpacing, payload : [0] >,
+                < ADASModel.v.m-la.a : LogicalAction | minDelay : 50, minSpacing : 0, policy : noMinSpacing, payload : [0] >,
             reactions : 
                 (reaction when (ADASModel.v.m-in.in1 ; ADASModel.v.m-in.in2) --> (ADASModel.v.m-la.a) do {
                     schedule(ADASModel.v.m-la.a, [0], [0]) ;
@@ -135,7 +136,7 @@ omod ADASMODEL is
         >
     (ADASModel.c : ADASModel.c.m-out.out --> ADASModel.v : ADASModel.v.m-in.in2)
     (ADASModel.l : ADASModel.l.m-out.out --> ADASModel.v : ADASModel.v.m-in.in1)
-    (ADASModel.v : ADASModel.v.m-out.out1 -- 5000000 --> ADASModel.b : ADASModel.b.m-in.inADAS)
+    (ADASModel.v : ADASModel.v.m-out.out1 -- 5 --> ADASModel.b : ADASModel.b.m-in.inADAS)
     (ADASModel.v : ADASModel.v.m-out.out2 --> ADASModel.d : ADASModel.d.m-in.in)
     (ADASModel.p : ADASModel.p.m-out.out --> ADASModel.b : ADASModel.b.m-in.inPedal)
     .
@@ -143,24 +144,24 @@ endom
 
 omod TEST-ADASMODEL is
     including ADASMODEL .
-    including DYNAMICS-FUNCTIONS .
+    including EXECUTE-STEP .
 
     ops env queue rxns : -> Oid [ctor] .
 
     op initSystem : -> GlobalSystem .
-    eq minExtime = 0 .
-    eq maxExtime = 0 .
+    eq minExtime = 1 .
+    eq maxExtime = 2 .
     eq initSystem =
         { < env : Environment |
             physicalActions : 
-                < (ADASModel.p . ADASModel.p.m-pa.a ): PhysAct | leftOfPeriod : 5000000, period : 5000000, possibleValues : [69]: [71], timeNonDet : true >
+                < (ADASModel.p . ADASModel.p.m-pa.a ): PhysAct | leftOfPeriod : 5, period : 5, possibleValues : [69]: [71], timeNonDet : true >
              > 
             addReactionIndices(init)
             < queue : EventQueue | queue : 
             addInitialTimers(init, empty), pastActions : empty >
             < rxns : Invoked | reactions : none >
             [physicalTime: 0]
-            [numberProcessors: 1]} .
+            [numberProcessors: 2]} .
 endom
 
 omod SIMULATION-ADASMODEL-1 is
@@ -173,7 +174,7 @@ rew [51] in SIMULATION-ADASMODEL-1 : initSystem in time 0 .
 omod ANALYSIS-ADASMODEL-2 is
     including TEST-ADASMODEL .
     including ANALYZE-TIMEBOUNDED-LOGICALTIME .
-    eq timeBound = 5000000 .
+    eq timeBound = 5 .
 endom
 
 search [1] in ANALYSIS-ADASMODEL-2 : initSystem in time 0 =>* CS:ClockedSystem such that ((CS:ClockedSystem |= ( (@ ADASModel.b.m-sv.brakesApplied in ADASModel.b) === @ [1] ))) .
@@ -181,7 +182,7 @@ search [1] in ANALYSIS-ADASMODEL-2 : initSystem in time 0 =>* CS:ClockedSystem s
 omod MODELCHECKER-ADASMODEL-3 is
     including TEST-ADASMODEL .
     including ANALYZE-TIMEBOUNDED-LOGICALTIME .
-    eq timeBound = 55000000 .
+    eq timeBound = 55 .
 endom
 
 red in MODELCHECKER-ADASMODEL-3 : modelCheck(initSystem in time 0 , (<> (( (@ ADASModel.b.m-sv.brakesApplied in ADASModel.b) === @ [1] ))) ) .
@@ -189,9 +190,36 @@ red in MODELCHECKER-ADASMODEL-3 : modelCheck(initSystem in time 0 , (<> (( (@ AD
 omod MODELCHECKER-ADASMODEL-4 is
     including TEST-ADASMODEL .
     including ANALYZE-TIMEBOUNDED-LOGICALTIME .
-    eq timeBound = 54000000 .
+    eq timeBound = 54 .
 endom
 
 red in MODELCHECKER-ADASMODEL-4 : modelCheck(initSystem in time 0 , (<> (( (@ ADASModel.b.m-sv.brakesApplied in ADASModel.b) === @ [1] ))) ) .
+
+omod SCHEDULABILITY-ADASMODEL-5 is
+    including TEST-ADASMODEL .
+    including ANALYZE-TIMEBOUNDED-SMALLSTEP .
+    including LF-OUTPUT-COUNTEREXAMPLE .
+    eq timeBound = 73 .
+endom
+
+red in SCHEDULABILITY-ADASMODEL-5 : modelCheck(initSystem in time 0, <> anyDeadlineMissed) .
+
+omod SCHEDULABILITY-ADASMODEL-6 is
+    including TEST-ADASMODEL .
+    including TIME-BOUNDED-DYNAMICS-SMALLSTEP .
+    including LF-SEARCH-COMMAND .
+    eq timeBound = 73 .
+endom
+
+red in SCHEDULABILITY-ADASMODEL-6 : search in 'SCHEDULABILITY-ADASMODEL-6 : initSystem in time 0 =>* anyDeadlineMissed .
+
+omod SCHEDULABILITY-ADASMODEL-7 is
+    including TEST-ADASMODEL .
+    including TIME-BOUNDED-DYNAMICS-SMALLSTEP .
+    including LF-SEARCH-COMMAND .
+    eq timeBound = 73 .
+endom
+
+red in SCHEDULABILITY-ADASMODEL-7 : search in 'SCHEDULABILITY-ADASMODEL-7 : initSystem in time 0 =>* deadlineMissed in reaction 1 in ADASModel.b .
 
 quit

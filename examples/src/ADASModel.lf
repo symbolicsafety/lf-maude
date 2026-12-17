@@ -65,6 +65,7 @@ reactor Dashboard {
         self->received = 1; =}
 }
 
+@maudeEnv(minExtime = 1, maxExtime = 2, numberProcessors = 2)
 @maudePhysAct(name="a", inReactor="p", vals="69, 71", period=5, timeNonDet=true)
 @maude(analysis="simulation", rewrites=51)
 @maude(analysis="reachability", timeBound=5, goal="brakesApplied in b == 1")
@@ -73,9 +74,9 @@ reactor Dashboard {
 //@maude(analysis="ltl",  goal="[]((l.1 invoked /\ requestStop in v == 1) -> (<> brakesApplied in b == 1))")
 //@maude(analysis="reachability",  goal="(p.1 invoked) /\ (brakesApplied in b != 1)")
 
-@maude(analysis="schedulability", timeBound=73, goal="find good schedule") //no deadlineMissed
-@maude(analysis="schedulability", timeBound=73, goal="any deadline missed")
-@maude(analysis="schedulability", timeBound=73, goal="deadlineMissed in b.1")
+@maude(analysis="schedulability", timeBound=73, goal="find good schedule") //no deadlineMissed, found with modelcheck command
+@maude(analysis="schedulability", timeBound=73, goal="any deadline missed") //use reachability with anyDeadlineMissed
+@maude(analysis="schedulability", timeBound=73, goal="deadlineMissed in b.1") // also use reachability 
 
 main reactor ADASModel {
     c = new Camera();
